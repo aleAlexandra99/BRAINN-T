@@ -581,26 +581,30 @@ $("logoutBtn").addEventListener("click",async()=>{
  else updateAccount(null);
 });
 
-async function saveQuizResult() {
- if(!supabaseClient || !currentUser)return;
 
- const {error}=await supabaseClient
-  .from("quiz_results")
-  .insert({
-   user_id:currentUser.id,
-   category:currentCategory,
-   score:earnedPoints,
-   total_questions:10,
-   xp_earned:0
-  });
+async function saveQuizResult() {
+ if(!supabaseClient || !currentUser) return;
+
+ accountMessage("Salvataggio dei premi in corso...");
+
+ const {data,error}=await supabaseClient.rpc("finish_quiz",{
+  p_category:currentCategory,
+  p_score:earnedPoints,
+  p_total_questions:10
+ });
 
  if(error) {
-  accountMessage("Partita conclusa, ma il risultato non è stato salvato: "+error.message);
- } else {
-  accountMessage("Risultato salvato nel tuo account!");
+  accountMessage("Errore nel salvataggio: "+error.message);
+  return;
  }
-}
 
+ accountMessage(
+  "Partita salvata! XP totali: "+data.xp+
+  " | Livello: "+data.level+
+  " | BRAIN COINS guadagnati: "+data.brain_coins
+ );
+}
+ 
 </script>
 </body>
 </html>
