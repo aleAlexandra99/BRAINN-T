@@ -130,6 +130,17 @@ footer{text-align:center;color:#9989aa;padding:35px 15px;border-top:1px solid #3
     <button class="primary" onclick="startQuiz()" id="play">▶ GIOCA ORA</button>
   </div>
 
+<div id="account" style="max-width:430px;margin:25px auto;padding:22px;background:#1d1530;border:2px solid #914cff;border-radius:20px;text-align:center">
+  <h2>🧠 BRAINN'T ACCOUNT</h2>
+  <input id="email" type="email" placeholder="La tua email" style="width:100%;padding:13px;margin:7px 0;border-radius:10px">
+  <input id="password" type="password" placeholder="Password (almeno 6 caratteri)" style="width:100%;padding:13px;margin:7px 0;border-radius:10px">
+  <input id="username" type="text" placeholder="Nome giocatore" style="width:100%;padding:13px;margin:7px 0;border-radius:10px">
+  <button class="primary" onclick="registerUser()">REGISTRATI</button>
+  <button class="primary" onclick="loginUser()" style="margin-top:12px">ACCEDI</button>
+  <button class="lang" onclick="logoutUser()" style="margin-top:12px">ESCI</button>
+  <p id="accountMessage"></p>
+</div>
+  
   <div class="stats">
     <div class="stat"><strong id="xp">0 XP</strong><small>⭐ EXPERIENCE</small></div>
     <div class="stat"><strong id="coins">0 🪙</strong><small>BRAIN COINS</small></div>
