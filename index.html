@@ -692,7 +692,64 @@ async function saveQuizResult() {
   " | BRAIN COINS guadagnati: "+data.brain_coins
  );
 }
- 
+ async function buyAvatar(avatar) {
+  if (!supabaseClient || !currentUser) {
+    alert("Devi accedere per acquistare un avatar!");
+    return;
+  }
+
+  const { data, error } = await supabaseClient.rpc("buy_avatar", {
+    p_avatar: avatar
+  });
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  await loadProfile(currentUser);
+  await loadAvatarStore();
+
+  alert("Avatar sbloccato! 🎉");
+}
+
+async function selectAvatar(avatar) {
+  const { data, error } = await supabaseClient.rpc("select_avatar", {
+    p_avatar: avatar
+  });
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  await loadProfile(currentUser);
+  alert("Nuovo avatar selezionato! 🧠");
+}
+
+async function loadAvatarStore() {
+  if (!supabaseClient || !currentUser) return;
+
+  const { data, error } = await supabaseClient
+    .from("user_avatars")
+    .select("avatar");
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  document.querySelectorAll(".avatar-item").forEach(item => {
+    const avatar = item.querySelector("span").textContent;
+    const unlocked = data.some(a => a.avatar === avatar);
+    const button = item.querySelector("button");
+
+    if (unlocked) {
+      button.textContent = "SELEZIONA";
+      button.onclick = () => selectAvatar(avatar);
+    }
+  });
+   }
 </script>
  <section id="profileSection" style="display:none; padding:20px; text-align:center;">
   <h1>🧠 IL MIO PROFILO</h1>
@@ -706,7 +763,54 @@ async function saveQuizResult() {
   <p>🪙 BRAIN COINS: <span id="profileCoins">0</span></p>
 
   <h3>🛍️ BRAIN STORE</h3>
-  <p>Presto potrai sbloccare avatar divertentissimi!</p>
+
+<div id="avatarStore">
+
+  <div class="avatar-item">
+    <span>🐸</span>
+    <p>RANOCCHIO</p>
+    <p>50 🪙</p>
+    <button onclick="buyAvatar('🐸')">SBLOCCA</button>
+  </div>
+
+  <div class="avatar-item">
+    <span>👽</span>
+    <p>ALIENO</p>
+    <p>80 🪙</p>
+    <button onclick="buyAvatar('👽')">SBLOCCA</button>
+  </div>
+
+  <div class="avatar-item">
+    <span>🤖</span>
+    <p>ROBOT</p>
+    <p>100 🪙</p>
+    <button onclick="buyAvatar('🤖')">SBLOCCA</button>
+  </div>
+
+  <div class="avatar-item">
+    <span>🦄</span>
+    <p>UNICORNO</p>
+    <p>120 🪙</p>
+    <button onclick="buyAvatar('🦄')">SBLOCCA</button>
+  </div>
+
+  <div class="avatar-item">
+    <span>🐼</span>
+    <p>PANDA</p>
+    <p>150 🪙</p>
+    <button onclick="buyAvatar('🐼')">SBLOCCA</button>
+  </div>
+
+  <div class="avatar-item">
+    <span>👑</span>
+    <p>RE</p>
+    <p>200 🪙</p>
+    <button onclick="buyAvatar('👑')">SBLOCCA</button>
+  </div>
+
+</div>
+
+<p id="storeMessage"></p>
 
   <button id="backFromProfile" class="secondary">
     Torna al gioco
