@@ -102,6 +102,18 @@ footer{text-align:center;color:#9989aa;padding:35px 15px;border-top:1px solid #3
 }
 </style>
 </head>
+  
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_HJ4A0hphPua6IwsX_RXDgw_WMw9hhJh';
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+</script>
+  
 <body>
 
 <header>
