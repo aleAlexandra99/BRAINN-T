@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAINN'T — Play with your brain!</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Bangers&display=swap');
+
+:root {
+  --bg:#100b1b;
+  --panel:#1d1530;
+  --purple:#914cff;
+  --pink:#ff4fa3;
+  --yellow:#ffe45c;
+  --white:#fff8ff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--white);
+  font-family:'Fredoka',sans-serif;
+  background-image:radial-gradient(#382452 1px,transparent 1px);
+  background-size:24px 24px;
+}
+header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:18px 7%;border-bottom:1px solid #39294e;
+  background:#100b1beF;position:sticky;top:0;z-index:5;
+}
+.logo{font:42px Bangers;color:var(--yellow);letter-spacing:2px}
+.logo span{color:var(--pink)}
+button{font-family:inherit;cursor:pointer;border:0}
+.lang{
+  background:var(--panel);color:white;padding:10px 15px;
+  border:1px solid #594176;border-radius:12px;font-weight:700
+}
+.hero{text-align:center;padding:65px 20px 35px}
+.tag{
+  display:inline-block;background:#35214f;color:var(--yellow);
+  padding:8px 15px;border-radius:30px;font-size:13px;
+  letter-spacing:1px;font-weight:700
+}
+h1{
+  font-size:clamp(48px,10vw,90px);line-height:.95;
+  margin:24px 0 15px;font-weight:700
+}
+h1 span{color:var(--pink);text-shadow:4px 4px #6c237d}
+.hero p{font-size:19px;color:#cbbbdc;margin:15px auto 28px}
+.brain{
+  font-size:95px;display:block;margin:10px auto;
+  filter:drop-shadow(0 0 18px #ff4fa3)
+}
+.primary{
+  background:linear-gradient(100deg,var(--pink),var(--purple));
+  color:white;padding:16px 30px;border-radius:15px;
+  font-size:19px;font-weight:700;
+  box-shadow:0 6px 0 #572a83;
+}
+.primary:active{transform:translateY(4px);box-shadow:none}
+.stats{
+  display:flex;justify-content:center;gap:12px;
+  flex-wrap:wrap;margin:35px auto;max-width:700px;padding:0 15px
+}
+.stat{
+  background:var(--panel);border:1px solid #45315e;
+  border-radius:14px;padding:13px 20px;min-width:125px
+}
+.stat strong{display:block;color:var(--yellow);font-size:22px}
+.stat small{color:#cbbbdc}
+section{max-width:1000px;margin:55px auto;padding:0 20px}
+h2{text-align:center;font-size:30px}
+.categories{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:13px
+}
+.category{
+  background:var(--panel);border:2px solid #3c2b52;
+  border-radius:17px;padding:20px;color:white;
+  font-size:17px;font-weight:600;text-align:left;
+  transition:.2s
+}
+.category span{font-size:30px;display:block;margin-bottom:8px}
+.category.selected,.category:focus{
+  border-color:var(--pink);background:#38204e
+}
+.quiz{
+  display:none;background:var(--panel);
+  border:2px solid var(--purple);border-radius:22px;
+  padding:25px;margin-top:30px;text-align:center
+}
+.quiz h3{font-size:25px}
+.answers{display:grid;gap:10px;margin-top:20px}
+.answer{
+  padding:14px;background:#302242;color:white;
+  border:1px solid #62477e;border-radius:12px;font-size:17px
+}
+.answer:hover{border-color:var(--yellow)}
+#feedback{min-height:30px;font-weight:700;margin:18px 0}
+footer{text-align:center;color:#9989aa;padding:35px 15px;border-top:1px solid #39294e}
+@media(min-width:650px){
+ .categories{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">BRAIN<span>N'T</span></div>
+  <button class="lang" onclick="toggleLanguage()" id="lang">🇬🇧 EN</button>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="tag" id="tag">THE FUNNIEST QUIZ GAME</div>
+    <span class="brain">🧠👑</span>
+    <h1>ARE YOU<br><span>SMART ENOUGH?</span></h1>
+    <p id="subtitle">Metti alla prova il tuo cervello. Divertiti. Vinci!</p>
+    <button class="primary" onclick="startQuiz()" id="play">▶ GIOCA ORA</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><strong id="xp">0 XP</strong><small>⭐ EXPERIENCE</small></div>
+    <div class="stat"><strong id="coins">0 🪙</strong><small>BRAIN COINS</small></div>
+    <div class="stat"><strong>LVL 1</strong><small>🏆 LEVEL</small></div>
+  </div>
+
+  <section>
+    <h2 id="choose">🎯 SCEGLI LA TUA SFIDA</h2>
+    <div class="categories">
+      <button class="category selected" onclick="chooseCategory(this,'general')"><span>🧠</span>General Knowledge</button>
+      <button class="category" onclick="chooseCategory(this,'anime')"><span>🍥</span>Anime</button>
+      <button class="category" onclick="chooseCategory(this,'games')"><span>🎮</span>Videogiochi</button>
+      <button class="category" onclick="chooseCategory(this,'music')"><span>🎵</span>Musica</button>
+      <button class="category" onclick="chooseCategory(this,'animals')"><span>🐼</span>Animali</button>
+      <button class="category" onclick="chooseCategory(this,'football')"><span>⚽</span>Calcio</button>
+    </div>
+
+    <div class="quiz" id="quiz">
+      <div class="tag" id="questionNumber">QUESTION 1</div>
+      <h3 id="question">Caricamento...</h3>
+      <div class="answers" id="answers"></div>
+      <div id="feedback"></div>
+      <button class="primary" id="next" onclick="nextQuestion()" style="display:none">PROSSIMA ➜</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="logo">BRAIN<span>N'T</span></div>
+  <p>Think fast. Laugh harder. Play BRAINN'T.</p>
+  <small>© 2026 BRAINN'T — Made for curious brains.</small>
+</footer>
+
+<script>
+let category='general',index=0,score=0,xp=0,coins=0,english=false;
+const questions={
+ general:[
+  {q:'Qual è il pianeta rosso?',a:['Venere','Marte','Giove','Saturno'],c:1},
+  {q:'Quanti lati ha un esagono?',a:['5','6','7','8'],c:1},
+  {q:'Qual è l’oceano più grande?',a:['Atlantico','Indiano','Pacifico','Artico'],c:2}
+ ],
+ anime:[
+  {q:'Come si chiama il protagonista di One Piece?',a:['Zoro','Luffy','Sanji','Ace'],c:1},
+  {q:'Chi è il protagonista di Naruto?',a:['Sasuke','Kakashi','Naruto','Itachi'],c:2},
+  {q:'In Dragon Ball, chi è il padre di Gohan?',a:['Vegeta','Goku','Piccolo','Broly'],c:1}
+ ],
+ games:[
+  {q:'Quale personaggio Nintendo è un idraulico?',a:['Sonic','Mario','Kirby','Link'],c:1},
+  {q:'In Minecraft, cosa si usa per scavare?',a:['Piccone','Forchetta','Spada laser','Martello'],c:0},
+  {q:'Quale gioco ha una Battle Royale?',a:['Tetris','Fortnite','Pac-Man','Chess'],c:1}
+ ],
+ music:[
+  {q:'Quante note ci sono nella scala musicale base?',a:['5','6','7','8'],c:2},
+  {q:'Quale strumento ha i tasti bianchi e neri?',a:['Batteria','Violino','Pianoforte','Flauto'],c:2}
+ ],
+ animals:[
+  {q:'Qual è il mammifero più grande?',a:['Elefante','Balena azzurra','Giraffa','Orca'],c:1},
+  {q:'Quale animale è famoso per il cambio di colore?',a:['Cane','Cammello','Camaleonte','Pinguino'],c:2}
+ ],
+ football:[
+  {q:'Quanti giocatori ha una squadra in campo?',a:['9','10','11','12'],c:2},
+  {q:'Come si chiama il massimo torneo mondiale per nazionali?',a:['Champions League','Mondiale','Europa League','Coppa Italia'],c:1}
+ ]
+};
+let current;
+function chooseCategory(el,cat){
+ category=cat;
+ document.querySelectorAll('.category').forEach(x=>x.classList.remove('selected'));
+ el.classList.add('selected');
+}
+function startQuiz(){
+ index=0;score=0;
+ document.getElementById('quiz').style.display='block';
+ document.getElementById('quiz').scrollIntoView({behavior:'smooth'});
+ showQuestion();
+}
+function showQuestion(){
+ current=questions[category][index];
+ document.getElementById('questionNumber').textContent='QUESTION '+(index+1);
+ document.getElementById('question').textContent=current.q;
+ document.getElementById('feedback').textContent='';
+ document.getElementById('next').style.display='none';
+ const box=document.getElementById('answers');
+ box.innerHTML='';
+ current.a.forEach((answer,i)=>{
+  const b=document.createElement('button');
+  b.className='answer';b.textContent=answer;
+  b.onclick=()=>checkAnswer(i,b);
+  box.appendChild(b);
+ });
+}
+function checkAnswer(i,button){
+ document.querySelectorAll('.answer').forEach(b=>b.disabled=true);
+ const feedback=document.getElementById('feedback');
+ if(i===current.c){
+  feedback.textContent='🎉 CORRETTO! +10 XP';
+  feedback.style.color='#ffe45c';
+  score++;xp+=10;coins+=5;
+  document.getElementById('xp').textContent=xp+' XP';
+  document.getElementById('coins').textContent=coins+' 🪙';
+ }else{
+  feedback.textContent='😵 OPS! La risposta giusta era: '+current.a[current.c];
+  feedback.style.color='#ff75ad';
+ }
+ document.getElementById('next').style.display='inline-block';
+ document.getElementById('next').textContent=
+  index===questions[category].length-1?'VEDI RISULTATO':'PROSSIMA ➜';
+}
+function nextQuestion(){
+ index++;
+ if(index>=questions[category].length){
+  document.getElementById('question').textContent='🏆 QUIZ COMPLETATO!';
+  document.getElementById('answers').innerHTML='';
+  document.getElementById('feedback').textContent='Hai totalizzato '+score+' su '+questions[category].length+' risposte corrette!';
+  document.getElementById('next').textContent='RIGIOCA';
+  document.getElementById('next').onclick=startQuiz;
+ }else{
+  document.getElementById('next').onclick=nextQuestion;
+  showQuestion();
+ }
+}
+function toggleLanguage(){
+ english=!english;
+ document.getElementById('lang').textContent=english?'🇮🇹 IT':'🇬🇧 EN';
+ document.getElementById('tag').textContent=english?'THE FUNNIEST QUIZ GAME':'IL QUIZ PIÙ DIVERTENTE';
+ document.getElementById('subtitle').textContent=english?'Challenge your brain. Have fun. Win!':'Metti alla prova il tuo cervello. Divertiti. Vinci!';
+ document.getElementById('play').textContent=english?'▶ PLAY NOW':'▶ GIOCA ORA';
+ document.getElementById('choose').textContent=english?'🎯 CHOOSE YOUR CHALLENGE':'🎯 SCEGLI LA TUA SFIDA';
+}
+</script>
+</body>
+</html>
