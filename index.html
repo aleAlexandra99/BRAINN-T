@@ -485,7 +485,28 @@ function updateAccount(user) {
   accountMessage("Modalità ospite disponibile.");
  }
 }
+async function loadProfile(user) {
+  if (!supabaseClient || !user) return;
 
+  const { data, error } = await supabaseClient
+    .from("profiles")
+    .select("username, xp, level, brain_coins")
+    .eq("id", user.id)
+    .single();
+
+  if (error) {
+    console.error("Errore caricamento profilo:", error);
+    return;
+  }
+
+  updateAccount(user);
+
+  accountMessage(
+    "Livello: " + data.level +
+    " | XP: " + data.xp +
+    " | BRAIN COINS: " + data.brain_coins
+  );
+}
 if(
  SUPABASE_URL.startsWith("https://") &&
  SUPABASE_KEY.length > 20 &&
@@ -498,8 +519,14 @@ if(
   );
 
   supabaseClient.auth.onAuthStateChange((event,session)=>{
-   updateAccount(session?.user || null);
-  });
+   const user = session?.user || null;
+
+   if(user) {
+     loadProfile(user);
+   } else {
+     updateAccount(null);
+   }
+});
 
   supabaseClient.auth.getSession().then(({data,error})=>{
    if(error) accountMessage(error.message);
