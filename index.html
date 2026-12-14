@@ -521,7 +521,8 @@ function accountMessage(message) {
 
 function updateAccount(user) {
  currentUser = user;
-
+$("profileBtn").classList.toggle("hide", !user);
+$("profileSection").style.display = "none";
  if(user) {
   $("accountForm").classList.add("hide");
   $("logged").classList.remove("hide");
@@ -538,7 +539,7 @@ async function loadProfile(user) {
 
   const { data, error } = await supabaseClient
     .from("profiles")
-    .select("username, xp, level, brain_coins")
+    .select("username, avatar, xp, level, brain_coins")
     .eq("id", user.id)
     .single();
 
@@ -546,9 +547,21 @@ async function loadProfile(user) {
     console.error("Errore caricamento profilo:", error);
     return;
   }
+$("profileBtn").addEventListener("click", () => {
+  $("profileSection").style.display = "block";
+  $("profileSection").scrollIntoView({ behavior: "smooth" });
+});
 
+$("backFromProfile").addEventListener("click", () => {
+  $("profileSection").style.display = "none";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
   updateAccount(user);
-
+$("profileUsername").textContent = data.username || "Giocatore";
+$("profileAvatar").textContent = data.avatar || "🧠";
+$("profileLevel").textContent = data.level || 1;
+$("profileXP").textContent = data.xp || 0;
+$("profileCoins").textContent = data.brain_coins || 0;
   accountMessage(
     "Livello: " + data.level +
     " | XP: " + data.xp +
