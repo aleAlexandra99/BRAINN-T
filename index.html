@@ -2,6 +2,19 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+ <audio id="backgroundMusic" loop>
+  <source src="Brainn't.mp3" type="audio/mpeg">
+ </audio>
+ <script>
+document.addEventListener("click", function startMusic() {
+  const music = document.getElementById("backgroundMusic");
+  if (music) {
+    music.volume = 0.25;
+    music.play().catch(() => {});
+  }
+  document.removeEventListener("click", startMusic);
+});
+ </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BRAINN'T - Quiz Arcade</title>
