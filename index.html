@@ -1,350 +1,193 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#100b1b">
-  <title>BRAINN'T — Play with your brain!</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Bangers&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root{--bg:#100b1b;--panel:#1d1530;--purple:#914cff;--pink:#ff4fa3;--yellow:#ffe45c;--white:#fff8ff;--muted:#cbbbdc}
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--white);font-family:Fredoka,system-ui,sans-serif;background-image:radial-gradient(#382452 1px,transparent 1px);background-size:24px 24px}
-    header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 5%;background:#100b1bf2;border-bottom:1px solid #39294e}
-    .logo{font:42px Bangers,cursive;color:var(--yellow);letter-spacing:2px}.logo span{color:var(--pink)}
-    button,input{font:inherit}button{cursor:pointer;border:0}
-    .lang,.secondary{background:var(--panel);color:white;padding:10px 14px;border:1px solid #594176;border-radius:12px;font-weight:700}
-    .hero{text-align:center;padding:48px 18px 22px}.tag{display:inline-block;background:#35214f;color:var(--yellow);padding:8px 15px;border-radius:30px;font-size:13px;letter-spacing:1px;font-weight:700}
-    .brain{font-size:82px;display:block;margin:12px auto;filter:drop-shadow(0 0 16px #ff4fa3)}
-    h1{font-size:clamp(48px,10vw,88px);line-height:.95;margin:14px 0;font-weight:700}h1 span{color:var(--pink);text-shadow:4px 4px #6c237d}
-    .hero p{font-size:18px;color:var(--muted);margin:14px auto 24px}
-    .primary{background:linear-gradient(100deg,var(--pink),var(--purple));color:white;padding:14px 24px;border-radius:14px;font-size:18px;font-weight:700;box-shadow:0 5px 0 #572a83}
-    .primary:active{transform:translateY(3px);box-shadow:none}.primary:disabled{opacity:.5;cursor:not-allowed}
-    .stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:28px auto;max-width:720px;padding:0 15px}
-    .stat{background:var(--panel);border:1px solid #45315e;border-radius:14px;padding:12px 20px;min-width:115px;text-align:center}
-    .stat strong{display:block;color:var(--yellow);font-size:22px}.stat small{color:var(--muted)}
-    section{max-width:950px;margin:36px auto;padding:0 18px}h2{text-align:center;font-size:28px}
-    .panel{background:var(--panel);border:1px solid #45315e;border-radius:20px;padding:20px;margin:18px auto}
-    .account{max-width:520px}.account input{display:block;width:100%;padding:13px;margin:9px 0;border-radius:10px;border:1px solid #62477e;background:#100b1b;color:white}
-    .account-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
-    .message{min-height:25px;color:var(--yellow);text-align:center;overflow-wrap:anywhere}
-    .categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    .category{background:var(--panel);border:2px solid #3c2b52;border-radius:16px;padding:16px;color:white;font-size:16px;font-weight:600;text-align:left}
-    .category span{font-size:28px;display:block;margin-bottom:6px}.category.selected{border-color:var(--pink);background:#38204e}
-    .quiz{display:none;border:2px solid var(--purple);text-align:center}.answers{display:grid;gap:10px;margin:18px 0}
-    .answer{padding:13px;background:#302242;color:white;border:1px solid #62477e;border-radius:12px;font-size:17px}
-    .answer:disabled{opacity:.8}.answer.correct{border-color:#8be28b;background:#17402c}.answer.wrong{border-color:var(--pink)}
-    #feedback{min-height:28px;font-weight:700;margin:14px 0;color:var(--yellow)}
-    footer{text-align:center;color:#9989aa;padding:30px 15px;border-top:1px solid #39294e;margin-top:45px}
-    .hidden{display:none!important}.small{font-size:13px;color:var(--muted);line-height:1.5}
-    @media(min-width:650px){.categories{grid-template-columns:repeat(3,1fr)}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRAINN'T — Quiz Arcade</title>
+<meta name="theme-color" content="#100b1d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#100b1d;--panel:#1b1230;--panel2:#26183e;--purple:#a855f7;--pink:#ff4db8;--yellow:#ffe45c;--text:#fff8ff;--muted:#c7b9d8;--green:#73f0b0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0%,#32164c 0,transparent 35%),var(--bg);color:var(--text);font-family:Fredoka,system-ui,sans-serif;min-height:100vh}
+header{padding:18px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1100px;margin:auto}
+.logo{font:42px Bangers;color:var(--yellow);letter-spacing:2px;text-shadow:3px 3px 0 var(--pink)}.user{font-size:13px;color:var(--muted);text-align:right}
+main{max-width:1100px;margin:auto;padding:8px 16px 48px}.hero{text-align:center;padding:24px 12px 28px}.hero h1{font:clamp(38px,8vw,64px) Bangers;margin:4px;color:var(--yellow);letter-spacing:2px}.hero p{color:var(--muted);margin:8px auto;max-width:620px}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}.pill{background:var(--panel2);border:1px solid #553276;border-radius:999px;padding:8px 14px;font-weight:600}
+.panel{background:linear-gradient(145deg,#211432,#171025);border:1px solid #553276;border-radius:22px;padding:20px;box-shadow:0 12px 40px #0005;margin:16px 0}
+h2{font-size:24px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.category{border:1px solid #67408b;background:var(--panel2);color:white;border-radius:16px;padding:17px 12px;font:600 17px Fredoka;cursor:pointer;min-height:105px;transition:.15s}.category:hover{transform:translateY(-3px);border-color:var(--yellow)}.category span{display:block;font-size:30px;margin-bottom:7px}
+button{font:600 16px Fredoka;border:0;border-radius:13px;padding:12px 17px;cursor:pointer;background:linear-gradient(100deg,var(--purple),var(--pink));color:white}button.secondary{background:#38264f;border:1px solid #76549a}button.yellow{background:var(--yellow);color:#28162e}button:disabled{opacity:.5;cursor:not-allowed}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid #69468b;background:#120d1c;color:white;font:16px Fredoka;margin:5px 0 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.small{font-size:13px;color:var(--muted)}.hidden{display:none!important}
+.answer{display:block;width:100%;text-align:left;margin:9px 0;background:#302044;border:1px solid #68458b}.answer.correct{background:#14583d;border-color:var(--green)}.answer.wrong{background:#642449;border-color:var(--pink)}
+.progress{height:10px;background:#39284c;border-radius:20px;overflow:hidden;margin:12px 0}.progress>div{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));width:0}
+#feedback{min-height:28px;font-weight:600;margin:12px 0}.musicBox{background:#120d1c;border:1px solid #67408b;border-radius:18px;padding:18px;margin:12px 0}
+audio{width:100%;margin:12px 0} .stage{display:flex;gap:6px;margin:12px 0}.stage span{flex:1;text-align:center;padding:8px 3px;border-radius:9px;background:#342346;color:var(--muted);font-size:13px}.stage span.active{background:var(--yellow);color:#25132d;font-weight:700}
+footer{text-align:center;color:#8f7da5;padding:20px;font-size:12px}
+@media(max-width:520px){header{align-items:flex-start}.logo{font-size:35px}.panel{padding:15px}.row button{min-width:100%}}
+</style>
 </head>
 <body>
-<header>
-  <div class="logo">BRAIN<span>N'T</span></div>
-  <button class="lang" id="languageButton" type="button">🇬🇧 EN</button>
-</header>
-
+<header><div class="logo">BRAINN'T</div><div class="user" id="userStatus">Ospite<br>Progressi temporanei</div></header>
 <main>
-  <div class="hero">
-    <div class="tag" id="tagline">IL QUIZ PIÙ DIVERTENTE</div>
-    <span class="brain" aria-label="Mascotte cervello">🧠👑</span>
-    <h1>ARE YOU<br><span>SMART ENOUGH?</span></h1>
-    <p id="subtitle">Metti alla prova il tuo cervello. Divertiti. Vinci!</p>
-    <button class="primary" id="playButton" type="button">▶ GIOCA ORA</button>
-  </div>
-
-  <div class="stats">
-    <div class="stat"><strong id="xpValue">0 XP</strong><small>⭐ EXPERIENCE</small></div>
-    <div class="stat"><strong id="coinValue">0 🪙</strong><small>BRAIN COINS</small></div>
-    <div class="stat"><strong id="levelValue">LVL 1</strong><small>🏆 LEVEL</small></div>
-  </div>
-
-  <section class="panel account">
-    <h2>🧠 BRAINN'T ACCOUNT</h2>
-    <p class="small">Registrati o accedi per collegare il tuo profilo. Usa un indirizzo email a cui puoi accedere.</p>
-    <input id="username" type="text" maxlength="20" autocomplete="nickname" placeholder="Nome giocatore (per registrarti)">
-    <input id="email" type="email" autocomplete="email" placeholder="La tua email">
-    <input id="password" type="password" autocomplete="current-password" placeholder="Password (almeno 6 caratteri)">
-    <div class="account-actions">
-      <button class="primary" id="registerButton" type="button">REGISTRATI</button>
-      <button class="secondary" id="loginButton" type="button">ACCEDI</button>
-      <button class="secondary hidden" id="logoutButton" type="button">ESCI</button>
-    </div>
-    <p class="message" id="accountMessage" role="status"></p>
-    <p class="small" id="sessionInfo">Non hai effettuato l'accesso.</p>
-  </section>
-
-  <section>
-    <h2 id="chooseTitle">🎯 SCEGLI LA TUA SFIDA</h2>
-    <div class="categories" id="categories">
-      <button class="category selected" data-category="general"><span>🧠</span>Cultura generale</button>
-      <button class="category" data-category="anime"><span>🍥</span>Anime</button>
-      <button class="category" data-category="games"><span>🎮</span>Videogiochi</button>
-      <button class="category" data-category="music"><span>🎵</span>Musica</button>
-      <button class="category" data-category="animals"><span>🐼</span>Animali</button>
-      <button class="category" data-category="football"><span>⚽</span>Calcio</button>
-    </div>
-
-    <div class="panel quiz" id="quizPanel">
-      <div class="tag" id="questionNumber">DOMANDA 1</div>
-      <h2 id="questionText">Domanda</h2>
-      <div class="answers" id="answerList"></div>
-      <div id="feedback" role="status"></div>
-      <button class="primary hidden" id="nextButton" type="button">PROSSIMA ➜</button>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="logo">BRAIN<span>N'T</span></div>
-  <p>Think fast. Laugh harder. Play BRAINN'T.</p>
-  <small>© 2026 BRAINN'T</small>
-</footer>
-
+<section class="hero"><h1>ACCENDI IL CERVELLO!</h1><p>Quiz, sfide e musica. Quanto sei forte?</p><div class="stats"><span class="pill">⭐ XP: <b id="xp">0</b></span><span class="pill">🏆 Livello: <b id="level">1</b></span><span class="pill">🪙 BRAIN COINS: <b id="coins">0</b></span></div></section>
+<section class="panel" id="account">
+<h2>👤 Il tuo account</h2><p class="small">Accedi per salvare i risultati. Puoi giocare anche come ospite.</p>
+<div class="row"><input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Password"></div>
+<input id="username" placeholder="Nome giocatore (solo per registrarti)">
+<div class="row"><button id="register">Registrati</button><button id="login" class="secondary">Accedi</button><button id="logout" class="secondary hidden">Esci</button></div><p id="authMsg" class="small" aria-live="polite"></p>
+</section>
+<section class="panel" id="home"><h2>🎮 Scegli una modalità</h2><div class="grid" id="categories"></div><p class="small">Ogni partita contiene fino a 20 domande casuali. La difficoltà cresce nelle modalità progressive.</p>
+<div id="mathSetup" class="musicBox hidden"><h2>🧮 Scegli la modalità matematica</h2><div class="row"><button id="mathProgressive">🚀 Difficoltà progressiva</button><button id="mathLevels" class="secondary">🎯 Livelli separati</button></div><div id="mathLevelChoices" class="hidden"><p class="small">Scegli il livello:</p><div class="grid"><button class="secondary" data-level="facile">Facile</button><button class="secondary" data-level="medio">Medio</button><button class="secondary" data-level="difficile">Difficile</button><button class="secondary" data-level="esperto">Esperto</button></div></div><button id="mathCancel" class="secondary" style="margin-top:10px">Annulla</button></div>
+</section>
+<section class="panel hidden" id="game">
+<div class="row"><div><div class="small" id="categoryName">Categoria</div><h2 id="questionCount">Domanda 1/20</h2></div><div style="text-align:right"><span class="pill">⭐ <b id="gameScore">0</b></span></div></div>
+<div class="progress"><div id="bar"></div></div>
+<div id="ordinaryQuiz"><h2 id="question">Domanda</h2><div id="answers"></div></div>
+<div id="geoQuiz" class="hidden"><div class="musicBox"><h2>🌍 Dove siamo nel mondo?</h2><img id="geoPhoto" src="" alt="Fotografia del luogo da indovinare" style="width:100%;max-height:300px;object-fit:cover;border-radius:14px"><p class="small" id="geoHint">Indovina la città e il Paese. Ogni risposta corretta vale metà dei punti.</p><label for="geoCity">Città</label><input id="geoCity" autocomplete="off" placeholder="Scrivi il nome della città"><label for="geoCountry">Paese</label><input id="geoCountry" autocomplete="off" placeholder="Scrivi il nome del Paese"><button id="geoSubmit" class="yellow" style="width:100%">Conferma le risposte</button></div></div>
+<div id="musicQuiz" class="hidden">
+<div class="musicBox"><h2>🎧 Indovina la canzone</h2><p class="small">Ascolta un breve estratto e prova a riconoscere il brano. Puoi aumentare progressivamente la durata.</p>
+<div class="stage" id="stages"><span class="active">2 sec</span><span>5 sec</span><span>10 sec</span><span>15 sec</span><span>20 sec</span></div>
+<audio id="musicAudio" controls preload="none"></audio>
+<div class="row"><button id="playClip" class="yellow">▶ Ascolta estratto</button><button id="moreAudio" class="secondary">⏭ Ascolta di più</button></div>
+<p class="small" id="musicNote">Per questa modalità serve un estratto audio autorizzato.</p>
+</div><h2 id="musicQuestion">Qual è il titolo?</h2><div id="musicAnswers"></div></div>
+<p id="feedback" aria-live="polite"></p><div class="row"><button id="next" class="hidden">Continua</button><button id="quit" class="secondary">Torna alle categorie</button></div>
+</section>
+<section class="panel hidden" id="result"><h2>🏁 Partita completata!</h2><p id="resultText"></p><button id="again">Gioca ancora</button><button id="backHome" class="secondary">Categorie</button></section>
+</main><footer>BRAINN'T • Divertimento e cervello in modalità arcade</footer>
 <script>
-(() => {
-  // Inserisci qui Project URL e Publishable key del TUO progetto Supabase.
-  // Non usare mai una chiave secret o service_role nel browser.
-  const SUPABASE_URL = 'https://mldyjekepqsipsavyoiq.supabase.co';
-  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_HJ4A0hphPua6IwsX_RXDgw_WMw9hhJh';
+/* CONFIGURAZIONE: incolla qui Project URL e Publishable key di Supabase.
+   Non inserire mai la service_role key in un sito pubblico. */
+const SUPABASE_URL = "https://mldyjekepqsipsavyoiq.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HJ4A0hphPua6IwsX_RXDgw_WMw9hhJh";
+let supabaseClient = null, currentUser = null, profile = null;
+if (window.supabase && SUPABASE_URL.startsWith("https://") && !SUPABASE_PUBLISHABLE_KEY.includes("INCOLLA")) {
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+}
+const banks = {
+"Personaggi famosi":[
+["Quale scienziato è associato alla teoria della relatività?","Albert Einstein",["Isaac Newton","Galileo Galilei","Nikola Tesla"]],
+["Chi dipinse la Gioconda?","Leonardo da Vinci",["Michelangelo","Raffaello","Caravaggio"]],
+["Chi era il frontman dei Queen?","Freddie Mercury",["Elton John","David Bowie","Mick Jagger"]],
+["Quale atleta è soprannominato 'Lightining Bolt'?","Usain Bolt",["Carl Lewis","Mo Farah","Tyson Gay"]],
+["Chi ha scritto Harry Potter?","J. K. Rowling",["Suzanne Collins","Stephenie Meyer","Agatha Christie"]],
+["Chi interpretò Jack in Titanic?","Leonardo DiCaprio",["Brad Pitt","Tom Cruise","Matt Damon"]],
+["Quale artista è noto per i girasoli?","Vincent van Gogh",["Claude Monet","Salvador Dalí","Pablo Picasso"]],
+["Chi fu il primo uomo sulla Luna?","Neil Armstrong",["Buzz Aldrin","Yuri Gagarin","Michael Collins"]],
+["Chi cantava 'Like a Prayer'?","Madonna",["Cher","Cyndi Lauper","Whitney Houston"]],
+["Chi creò il personaggio di Sherlock Holmes?","Arthur Conan Doyle",["Agatha Christie","Edgar Allan Poe","Jules Verne"]],
+["Quale attrice interpreta Hermione nei film di Harry Potter?","Emma Watson",["Keira Knightley","Anne Hathaway","Natalie Portman"]],
+["Chi è noto come il re del pop?","Michael Jackson",["Prince","Elvis Presley","Bruno Mars"]],
+["Quale regista ha diretto Jurassic Park (1993)?","Steven Spielberg",["James Cameron","Tim Burton","Ridley Scott"]],
+["Chi dipinse la Notte stellata?","Vincent van Gogh",["Edvard Munch","Paul Cézanne","Rembrandt"]],
+["Quale tennista è soprannominato Nole?","Novak Djokovic",["Rafael Nadal","Roger Federer","Andy Murray"]],
+["Chi ha fondato Microsoft con Paul Allen?","Bill Gates",["Steve Jobs","Mark Zuckerberg","Jeff Bezos"]],
+["Quale cantante è nota come 'Queen Bey'?","Beyoncé",["Rihanna","Adele","Lady Gaga"]],
+["Chi scrisse Romeo e Giulietta?","William Shakespeare",["Charles Dickens","Oscar Wilde","Jane Austen"]],
+["Quale fisico formulò le leggi del moto classiche?","Isaac Newton",["Albert Einstein","Niels Bohr","James Clerk Maxwell"]],
+["Chi è il creatore di Topolino?","Walt Disney",["Stan Lee","Hayao Miyazaki","Charles Schulz"]]
+],
+"Anime":[
+["Come si chiama il protagonista di Dragon Ball?","Son Goku",["Vegeta","Gohan","Trunks"]],
+["Qual è il sogno di Monkey D. Luffy?","Diventare il Re dei Pirati",["Diventare Hokage","Trovare le Sfere del Drago","Diventare re di Alabasta"]],
+["In Naruto, quale bestia è sigillata dentro Naruto?","Kurama",["Shukaku","Gyuki","Matatabi"]],
+["Come si chiama il quaderno di Death Note?","Death Note",["Black Book","Shinigami Book","Kira Diary"]],
+["Qual è il cognome di Tanjiro?","Kamado",["Agatsuma","Hashibira","Tomioka"]],
+["In Pokémon, qual è il Pokémon iniziale di Ash?","Pikachu",["Charmander","Bulbasaur","Squirtle"]],
+["Chi è il fratello di Edward in Fullmetal Alchemist?","Alphonse",["Roy","Ling","Scar"]],
+["Quale scuola frequenta Deku in My Hero Academia?","U.A.",["Tokyo Jujutsu","Konoha","Shiketsu"]],
+["Come si chiama il titano protagonista di Attack on Titan?","Titano d'Attacco",["Titano Bestia","Titano Colossale","Titano Femmina"]],
+["Chi è il maestro di Gojo in Jujutsu Kaisen?","Non ha un maestro principale mostrato come suo allievo",["Sukuna","Nanami","Toji"]],
+["In Sailor Moon, qual è il nome civile della protagonista?","Usagi Tsukino",["Rei Hino","Ami Mizuno","Makoto Kino"]],
+["Qual è il cibo preferito di Naruto?","Ramen",["Onigiri","Curry","Taiyaki"]],
+["In Haikyuu!!, quale sport si pratica?","Pallavolo",["Basket","Calcio","Baseball"]],
+["Chi è il protagonista di One Punch Man?","Saitama",["Genos","Garou","King"]],
+["Qual è il nome del castello errante di Howl?","Il castello errante",["Castello nel cielo","Castello di sabbia","Castello di fuoco"]],
+["In Spy x Family, come si chiama la bambina telepate?","Anya",["Yor","Becky","Fiona"]],
+["Quale potere ha L di Death Note?","È un investigatore geniale",["Legge nel futuro","È uno shinigami","Controlla i sogni"]],
+["In Demon Slayer, quale arma usano i cacciatori?","Nichirin",["Katana di chakra","Spada laser","Excalibur"]],
+["Chi è il capitano della ciurma di Cappello di Paglia?","Monkey D. Luffy",["Zoro","Sanji","Usopp"]],
+["In Pokémon, quale organizzazione è spesso antagonista nella prima serie?","Team Rocket",["Team Magma","Team Plasma","Team Skull"]]
+],
+"Animali":[
+["Qual è il mammifero più grande del mondo?","Balena azzurra",["Elefante africano","Orca","Squalo balena"]],
+["Quale animale è noto per cambiare colore?","Camaleonte",["Koala","Panda","Lontra"]],
+["Quante zampe ha un ragno?","8",["6","10","12"]],
+["Qual è l'unico mammifero capace di volare attivamente?","Pipistrello",["Scoiattolo volante","Lemure","Colugo"]],
+["Come si chiama il cucciolo della pecora?","Agnello",["Vitello","Capretto","Puledro"]],
+["Quale uccello è famoso per imitare la voce umana?","Pappagallo",["Aquila","Fenicottero","Pinguino"]],
+["Qual è l'animale terrestre più veloce?","Ghepardo",["Leone","Antilope","Struzzo"]],
+["Dove vive naturalmente il panda gigante?","Cina",["India","Brasile","Australia"]],
+["Quale animale ha tre cuori?","Polpo",["Delfino","Squalo","Granchio"]],
+["Quale animale costruisce dighe?","Castoro",["Lontra","Tasso","Nutria"]],
+["Come respirano i pesci?","Con le branchie",["Con i polmoni","Con la pelle soltanto","Con le pinne"]],
+["Quale rettile può perdere la coda per difesa?","Lucertola",["Tartaruga","Coccodrillo","Iguana marina"]],
+["Quale animale è il simbolo dell'Australia?","Canguro",["Lama","Tigre","Orso polare"]],
+["Come si chiama un gruppo di leoni?","Branco",["Stormo","Gregge","Banco"]],
+["Quale insetto produce il miele?","Ape",["Vespa","Formica","Libellula"]],
+["Quale animale dorme spesso appeso a testa in giù?","Pipistrello",["Gatto","Furetto","Scoiattolo"]],
+["Quale animale ha il collo particolarmente lungo?","Giraffa",["Zebra","Cammello","Alpaca"]],
+["Quale mammifero depone uova?","Ornitorinco",["Delfino","Cavallo","Leone"]],
+["Come si chiama la casa delle api?","Alveare",["Tana","Nido di fango","Formicaio"]],
+["Quale animale è famoso per la sua memoria?","Elefante",["Riccio","Coniglio","Talpa"]]
+],
+"Videogiochi":[
+["Chi è il fratello di Mario?","Luigi",["Wario","Toad","Yoshi"]],
+["In Minecraft, quale materiale serve per costruire un portale del Nether?","Ossidiana",["Pietra","Ferro","Diamante"]],
+["Come si chiama la principessa della serie The Legend of Zelda?","Zelda",["Peach","Daisy","Midna"]],
+["Qual è il nome del protagonista di God of War (serie norrena)?","Kratos",["Atreus","Baldur","Thor"]],
+["In Among Us, chi cerca di sabotare la missione?","Impostore",["Ingegnere","Capitano","Astronauta"]],
+["Quale azienda crea Pokémon insieme a Creatures e Game Freak?","Nintendo è il produttore della console, non l'unico creatore",["Sony","Sega","Capcom"]],
+["In Sonic, di che colore è il protagonista?","Blu",["Rosso","Verde","Giallo"]],
+["Qual è il battle royale creato da Epic Games?","Fortnite",["Apex Legends","Valorant","Overwatch"]],
+["Come si chiama il mondo di gioco di Animal Crossing?","Un'isola o un villaggio, a seconda del capitolo",["Hyrule","Mushroom Kingdom","San Andreas"]],
+["In Tetris, cosa bisogna completare?","Linee orizzontali",["Cerchi","Colonne colorate","Percorsi"]],
+["Quale personaggio è il protagonista di Halo?","Master Chief",["Marcus Fenix","Doom Slayer","Gordon Freeman"]],
+["In GTA V, quale città immaginaria è ispirata a Los Angeles?","Los Santos",["Vice City","Liberty City","San Fierro"]],
+["Quale gioco ha come protagonista Lara Croft?","Tomb Raider",["Uncharted","The Last of Us","Resident Evil"]],
+["In Pac-Man, cosa raccoglie il protagonista?","Pallini",["Anelli","Monete","Gemme"]],
+["Quale gioco è ambientato nella regione di Hyrule?","The Legend of Zelda",["Final Fantasy","Elden Ring","Dragon Quest"]],
+["Come si chiama il personaggio principale di Hollow Knight?","Il Cavaliere",["Hornet","Zote","Quirrel"]],
+["In Overwatch, quale ruolo cura spesso i compagni?","Supporto",["Tank","Danni","Scout"]],
+["Quale saga presenta i personaggi Cloud e Sephiroth?","Final Fantasy",["Kingdom Hearts","Persona","Dragon Quest"]],
+["In Fall Guys, cosa devono superare i giocatori?","Percorsi a ostacoli",["Quiz di matematica","Gare automobilistiche","Battaglie a turni"]],
+["Quale gioco è famoso per il motto 'Finish Him!'?","Mortal Kombat",["Street Fighter","Tekken","Soulcalibur"]]
+],
+"Calcio":[
+["Quanti giocatori per squadra sono in campo all'inizio di una partita standard?","11",["9","10","12"]],
+["Quanto dura una partita regolamentare senza recupero?","90 minuti",["80 minuti","100 minuti","120 minuti"]],
+["Come si chiama il giocatore che può usare le mani nella propria area?","Portiere",["Difensore","Regista","Attaccante"]],
+["Quale paese ha vinto il Mondiale maschile 2022?","Argentina",["Francia","Brasile","Croazia"]],
+["Quale club gioca allo stadio Santiago Bernabéu?","Real Madrid",["Barcellona","Atlético Madrid","Valencia"]],
+["Quale nazionale è soprannominata Azzurri?","Italia",["Francia","Germania","Grecia"]],
+["Cosa indica una tripletta?","Tre gol segnati da un giocatore",["Tre assist","Tre rigori parati","Tre vittorie"]],
+["Quale cartellino comporta l'espulsione?","Rosso",["Giallo","Blu","Verde"]],
+["Come si chiama il massimo torneo europeo per club?","UEFA Champions League",["Europa League","Conference League","Nations League"]],
+["Quale parte del corpo non può toccare volontariamente la palla a un giocatore di movimento?","Mani e braccia",["Testa","Petto","Coscia"]],
+["Quale paese ospita il club Ajax?","Paesi Bassi",["Belgio","Danimarca","Germania"]],
+["Quale ruolo gioca solitamente al centro della difesa?","Difensore centrale",["Ala","Punta","Portiere"]],
+["Qual è la durata standard di un tempo?","45 minuti",["30 minuti","40 minuti","50 minuti"]],
+["Quale nazionale ha vinto il Mondiale femminile 2023?","Spagna",["Inghilterra","Stati Uniti","Svezia"]],
+["Come si chiama il tiro dagli undici metri?","Rigore",["Punizione indiretta","Rimessa","Calcio d'angolo"]],
+["Quale club è noto come i Reds di Liverpool?","Liverpool FC",["Everton","Arsenal","Chelsea"]],
+["Cosa succede dopo due ammonizioni nella stessa partita?","Espulsione",["Rigore","Sostituzione obbligatoria","Nessuna conseguenza"]],
+["Quale competizione per nazionali si chiama EURO?","Campionato europeo UEFA",["Coppa America","Copa Libertadores","Mondiale per club"]],
+["Quale giocatore è soprannominato CR7?","Cristiano Ronaldo",["Lionel Messi","Neymar","Kylian Mbappé"]],
+["Da quale punto si batte un calcio d'angolo?","Arco d'angolo",["Centro campo","Dischetto","Linea dell'area"]]
+]
+};
 
-  let db = null;
-  let currentUser = null;
-  let selectedCategory = 'general';
-  let questionIndex = 0;
-  let correctAnswers = 0;
-  let answered = false;
-  let english = false;
-
-  const quizData = {
-    general: [
-      {q:'Qual è il pianeta rosso?',a:['Venere','Marte','Giove','Saturno'],c:1},
-      {q:'Quanti lati ha un esagono?',a:['5','6','7','8'],c:1},
-      {q:'Qual è l’oceano più grande?',a:['Atlantico','Indiano','Pacifico','Artico'],c:2}
-    ],
-    anime: [
-      {q:'Come si chiama il protagonista di One Piece?',a:['Zoro','Luffy','Sanji','Ace'],c:1},
-      {q:'Chi è il protagonista di Naruto?',a:['Sasuke','Kakashi','Naruto','Itachi'],c:2},
-      {q:'Chi è il padre di Gohan in Dragon Ball?',a:['Vegeta','Goku','Piccolo','Broly'],c:1}
-    ],
-    games: [
-      {q:'Quale personaggio Nintendo è un idraulico?',a:['Sonic','Mario','Kirby','Link'],c:1},
-      {q:'In Minecraft, cosa si usa per scavare?',a:['Piccone','Forchetta','Spada laser','Martello'],c:0},
-      {q:'Quale gioco è famoso per la modalità Battle Royale?',a:['Tetris','Fortnite','Pac-Man','Chess'],c:1}
-    ],
-    music: [
-      {q:'Quante note ci sono nella scala musicale diatonica?',a:['5','6','7','8'],c:2},
-      {q:'Quale strumento ha tasti bianchi e neri?',a:['Batteria','Violino','Pianoforte','Flauto'],c:2}
-    ],
-    animals: [
-      {q:'Qual è il mammifero più grande?',a:['Elefante africano','Balena azzurra','Giraffa','Orca'],c:1},
-      {q:'Quale animale è famoso per cambiare colore?',a:['Cane','Cammello','Camaleonte','Pinguino'],c:2}
-    ],
-    football: [
-      {q:'Quanti giocatori ha una squadra di calcio in campo all’inizio?',a:['9','10','11','12'],c:2},
-      {q:'Come si chiama il torneo mondiale tra nazionali?',a:['Champions League','Coppa del Mondo','Europa League','Coppa Italia'],c:1}
-    ]
-  };
-
-  const $ = id => document.getElementById(id);
-  const setMessage = text => $('accountMessage').textContent = text;
-
-  function initSupabase() {
-    if (!window.supabase) {
-      setMessage('Impossibile caricare Supabase. Controlla la connessione Internet.');
-      return;
-    }
-    if (SUPABASE_URL.includes('INCOLLA_QUI') || SUPABASE_PUBLISHABLE_KEY.includes('INCOLLA_QUI')) {
-      setMessage('Configura prima Project URL e Publishable key nel codice.');
-      return;
-    }
-    try {
-      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-      db.auth.onAuthStateChange((_event, session) => {
-        currentUser = session?.user ?? null;
-        updateAccountUI();
-        if (currentUser) loadProfile();
-      });
-      db.auth.getSession().then(({data,error}) => {
-        if (error) setMessage(error.message);
-        currentUser = data.session?.user ?? null;
-        updateAccountUI();
-        if (currentUser) loadProfile();
-      });
-    } catch (e) {
-      setMessage('Configurazione Supabase non valida. Ricontrolla URL e chiave.');
-    }
-  }
-
-  async function loadProfile() {
-    if (!db || !currentUser) return;
-    const {data,error} = await db.from('profiles')
-      .select('username,xp,level,brain_coins')
-      .eq('id',currentUser.id).maybeSingle();
-    if (error) {
-      $('sessionInfo').textContent = 'Accesso effettuato. Profilo in attesa di configurazione.';
-      return;
-    }
-    if (!data) {
-      $('sessionInfo').textContent = 'Accesso effettuato. Il profilo sarà creato al prossimo passaggio di configurazione.';
-      return;
-    }
-    $('sessionInfo').textContent = 'Connesso come ' + (data.username || currentUser.email);
-    $('xpValue').textContent = (data.xp || 0) + ' XP';
-    $('coinValue').textContent = (data.brain_coins || 0) + ' 🪙';
-    $('levelValue').textContent = 'LVL ' + (data.level || 1);
-  }
-
-  function updateAccountUI() {
-    $('registerButton').classList.toggle('hidden',!!currentUser);
-    $('loginButton').classList.toggle('hidden',!!currentUser);
-    $('logoutButton').classList.toggle('hidden',!currentUser);
-    if (currentUser) $('sessionInfo').textContent = 'Accesso effettuato: ' + currentUser.email;
-    else $('sessionInfo').textContent = 'Non hai effettuato l’accesso.';
-  }
-
-  async function registerUser() {
-    if (!db) return setMessage('Supabase non è ancora configurato.');
-    const email = $('email').value.trim();
-    const password = $('password').value;
-    const username = $('username').value.trim();
-    if (!username || !/^[\p{L}\p{N}_ -]{3,20}$/u.test(username)) return setMessage('Il nome giocatore deve avere 3–20 caratteri.');
-    if (!email || password.length < 6) return setMessage('Inserisci email e password di almeno 6 caratteri.');
-    $('registerButton').disabled = true;
-    setMessage('Registrazione in corso…');
-    const {data,error} = await db.auth.signUp({
-      email,password,
-      options:{data:{username}}
-    });
-    $('registerButton').disabled = false;
-    if (error) return setMessage(error.message);
-    if (data.session) {
-      setMessage('Account creato! Controlla il tuo profilo.');
-    } else {
-      setMessage('Registrazione avviata! Controlla la posta e conferma l’indirizzo email. Il profilo verrà predisposto dal database.');
-    }
-  }
-
-  async function loginUser() {
-    if (!db) return setMessage('Supabase non è ancora configurato.');
-    const email = $('email').value.trim();
-    const password = $('password').value;
-    if (!email || !password) return setMessage('Inserisci email e password.');
-    $('loginButton').disabled = true;
-    setMessage('Accesso in corso…');
-    const {error} = await db.auth.signInWithPassword({email,password});
-    $('loginButton').disabled = false;
-    if (error) return setMessage(error.message);
-    setMessage('Bentornato su BRAINN’T!');
-    await loadProfile();
-  }
-
-  async function logoutUser() {
-    if (!db) return;
-    const {error} = await db.auth.signOut();
-    if (error) setMessage(error.message);
-    else setMessage('Hai effettuato la disconnessione.');
-  }
-
-  function chooseCategory(button) {
-    selectedCategory = button.dataset.category;
-    document.querySelectorAll('.category').forEach(el => el.classList.toggle('selected',el === button));
-  }
-
-  function startQuiz() {
-    questionIndex = 0;
-    correctAnswers = 0;
-    $('quizPanel').style.display = 'block';
-    $('quizPanel').scrollIntoView({behavior:'smooth',block:'start'});
-    showQuestion();
-  }
-
-  function showQuestion() {
-    const question = quizData[selectedCategory][questionIndex];
-    answered = false;
-    $('questionNumber').textContent = 'DOMANDA ' + (questionIndex + 1) + ' / ' + quizData[selectedCategory].length;
-    $('questionText').textContent = question.q;
-    $('feedback').textContent = '';
-    $('nextButton').classList.add('hidden');
-    $('nextButton').textContent = questionIndex === quizData[selectedCategory].length - 1 ? 'VEDI RISULTATO' : 'PROSSIMA ➜';
-    $('answerList').replaceChildren();
-    question.a.forEach((answer,index) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'answer';
-      button.textContent = answer;
-      button.addEventListener('click',() => answerQuestion(index,button));
-      $('answerList').appendChild(button);
-    });
-  }
-
-  function answerQuestion(choice,button) {
-    if (answered) return;
-    answered = true;
-    const question = quizData[selectedCategory][questionIndex];
-    document.querySelectorAll('.answer').forEach(el => el.disabled = true);
-    const all = document.querySelectorAll('.answer');
-    all[question.c].classList.add('correct');
-    if (choice === question.c) {
-      correctAnswers++;
-      $('feedback').textContent = '🎉 CORRETTO!';
-    } else {
-      button.classList.add('wrong');
-      $('feedback').textContent = '😵 OPS! La risposta giusta era: ' + question.a[question.c];
-    }
-    $('nextButton').classList.remove('hidden');
-  }
-
-  async function finishQuiz() {
-    $('questionText').textContent = '🏆 QUIZ COMPLETATO!';
-    $('answerList').replaceChildren();
-    $('feedback').textContent = 'Hai totalizzato ' + correctAnswers + ' su ' + quizData[selectedCategory].length + ' risposte corrette!';
-    $('nextButton').classList.add('hidden');
-
-    if (db && currentUser) {
-      const {error} = await db.from('quiz_results').insert({
-        user_id:currentUser.id,
-        category:selectedCategory,
-        score:correctAnswers,
-        total_questions:quizData[selectedCategory].length,
-        xp_earned:0
-      });
-      if (error) $('feedback').textContent += ' (Risultato non salvato: ' + error.message + ')';
-      else $('feedback').textContent += ' Risultato registrato!';
-    } else {
-      $('feedback').textContent += ' Accedi per registrare il risultato.';
-    }
-  }
-
-  function nextQuestion() {
-    questionIndex++;
-    if (questionIndex >= quizData[selectedCategory].length) finishQuiz();
-    else showQuestion();
-  }
-
-  function toggleLanguage() {
-    english = !english;
-    $('languageButton').textContent = english ? '🇮🇹 IT' : '🇬🇧 EN';
-    $('tagline').textContent = english ? 'THE FUNNIEST QUIZ GAME' : 'IL QUIZ PIÙ DIVERTENTE';
-    $('subtitle').textContent = english ? 'Challenge your brain. Have fun. Win!' : 'Metti alla prova il tuo cervello. Divertiti. Vinci!';
-    $('playButton').textContent = english ? '▶ PLAY NOW' : '▶ GIOCA ORA';
-    $('chooseTitle').textContent = english ? '🎯 CHOOSE YOUR CHALLENGE' : '🎯 SCEGLI LA TUA SFIDA';
-  }
-
-  $('registerButton').addEventListener('click',registerUser);
-  $('loginButton').addEventListener('click',loginUser);
-  $('logoutButton').addEventListener('click',logoutUser);
-  $('playButton').addEventListener('click',startQuiz);
-  $('nextButton').addEventListener('click',nextQuestion);
-  $('languageButton').addEventListener('click',toggleLanguage);
-  document.querySelectorAll('.category').forEach(button => button.addEventListener('click',() => chooseCategory(button)));
-  initSupabase();
-})();
-</script>
-</body>
-</html>
+banks["Anime"].push(
+["In Naruto, come si chiama il villaggio di Naruto?","Konohagakure",["Sunagakure","Kirigakure","Iwagakure"]],
+["Chi è il fratello maggiore di Itachi Uchiha?","Itachi è il fratello maggiore di Sasuke",["Madara","Shisui","Obito"]],
+["In One Piece, quale spadaccino viaggia con Luffy?","Roronoa Zoro",["Trafalgar Law","Shanks","Mihawk"]],
+["Come si chiama il padre di Gon in Hunter × Hunter?","Ging Freecss",["Leorio","Silva Zoldyck","Netero"]],
+["In Bleach, quale arma usa Ichigo?","Zanpakutō",["Naginata","Arco sacro","Lancia"]],
+["Qual è il nome del protagonista di Tokyo Ghoul?","Ken Kaneki",["Kishou Arima","Hide Nagachika","Juuzou Suzuya"]],
+["In My Hero Academia, quale è il nome da eroe di Katsuki Bakugo?","Dynamight",["Red Riot","Ingenium","Froppy"]],
+["Quale alchimia è proibita in Fullmetal Alchem
