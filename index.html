@@ -127,6 +127,9 @@ footer{text-align:center;color:#907ba8;padding:25px}
  <div id="logged" class="hide">
   <p>Connesso come <strong id="who"></strong></p>
   <button class="secondary" id="logoutBtn">Esci</button>
+  <button class="primary" id="profileBtn">
+  🧠 IL MIO PROFILO
+  </button>
  </div>
  <p id="accountMsg" class="small">Modalità ospite disponibile.</p>
 </section>
@@ -678,5 +681,23 @@ async function saveQuizResult() {
 }
  
 </script>
+ <section id="profileSection" style="display:none; padding:20px; text-align:center;">
+  <h1>🧠 IL MIO PROFILO</h1>
+
+  <div style="font-size:65px;" id="profileAvatar">🐸</div>
+
+  <h2 id="profileUsername">Giocatore</h2>
+
+  <p>🏆 LIVELLO <span id="profileLevel">1</span></p>
+  <p>⭐ XP: <span id="profileXP">0</span></p>
+  <p>🪙 BRAIN COINS: <span id="profileCoins">0</span></p>
+
+  <h3>🛍️ BRAIN STORE</h3>
+  <p>Presto potrai sbloccare avatar divertentissimi!</p>
+
+  <button id="backFromProfile" class="secondary">
+    Torna al gioco
+  </button>
+ </section>
 </body>
 </html>
