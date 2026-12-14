@@ -287,6 +287,10 @@ function showQuizQuestion() {
  answered = false;
  const q = questions[questionIndex];
  $("question").textContent = q[0];
+ const questionImage = $("questionImage");
+questionImage.src = q[3] || "";
+questionImage.classList.toggle("hide", !q[3]);
+questionImage.alt = "Personaggio anime";
  $("progress").textContent = (questionIndex+1)+"/"+questions.length;
  $("extra").textContent = "";
  $("feedback").textContent = "";
